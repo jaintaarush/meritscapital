@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Merits Capital · Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#09090E;--bg2:#111118;--bg3:#18181F;--bg4:#1E1E27;
+  --bd:#25252F;--bd2:#32323E;
+  --tx:#F0EEE8;--tx2:#9896A0;--tx3:#55545E;
+  --ac:#E07848;--ac2:#F59060;
+  --gn:#3DB87A;--gn2:#2DA066;
+  --rd:#D95555;--gold:#D4A040;
+  --r:8px;--r2:12px;
+  --f:'DM Sans',sans-serif;--m:'DM Mono',monospace;--serif:'Playfair Display',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--tx);min-height:100vh;font-size:13px;-webkit-font-smoothing:antialiased}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.lcard{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;padding:42px 46px;width:360px}
+.l-logo{font-family:var(--serif);font-size:22px;font-weight:500;margin-bottom:2px;color:var(--tx)}
+.l-logo span{color:var(--ac)}
+.l-sub{font-size:11px;color:var(--tx3);margin-bottom:24px;letter-spacing:.01em}
+.l-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.l-pill{padding:9px 10px;border-radius:var(--r);border:1px solid var(--bd2);background:var(--bg3);cursor:pointer;text-align:center;transition:border-color .15s}
+.l-pill:hover{border-color:var(--ac)}
+.l-pill strong{display:block;font-size:12px;color:var(--tx);margin-bottom:1px;font-weight:500}
+.l-pill span{font-size:10px;color:var(--tx3)}
+.l-hint{font-size:10px;color:var(--bd2);text-align:center;margin-top:14px;font-family:var(--m)}
+
+/* ── NAV ── */
+nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--bd);background:rgba(9,9,14,.92);position:sticky;top:0;z-index:200;backdrop-filter:blur(8px)}
+.nav-logo{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--tx)}
+.nav-logo span{color:var(--ac)}
+.ubadge{font-size:11px;color:var(--tx2);background:var(--bg3);border:1px solid var(--bd);border-radius:20px;padding:3px 11px;font-family:var(--m)}
+
+/* ── LAYOUT ── */
+.app-shell{display:flex;min-height:calc(100vh - 49px)}
+.sidebar{width:198px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bd);padding:16px 0;display:flex;flex-direction:column;gap:2px}
+.sb-section{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;font-weight:500;padding:14px 18px 5px;margin-top:6px}
+.sb-section:first-child{margin-top:0;padding-top:4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;border-radius:0;transition:all .12s;color:var(--tx2);font-size:12px;font-weight:400;border-left:2px solid transparent}
+.sb-item:hover{background:var(--bg3);color:var(--tx)}
+.sb-item.active{background:var(--bg3);color:var(--tx);border-left-color:var(--ac);font-weight:500}
+.sb-item i{font-size:15px;flex-shrink:0}
+.main-area{flex:1;padding:24px 28px;overflow-y:auto;min-width:0}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);padding:18px 20px;margin-bottom:14px}
+.card-warn{border-color:rgba(217,85,85,.35);background:rgba(217,85,85,.05)}
+.card-ok{border-color:rgba(61,184,122,.3);background:rgba(61,184,122,.04)}
+.ct{font-size:13px;font-weight:500;color:var(--tx);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* ── METRICS ── */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.metric{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:13px 15px}
+.ml{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;font-weight:500}
+.mv{font-size:18px;font-weight:500;color:var(--ac);font-variant-numeric:tabular-nums}
+.ms{font-size:10px;color:var(--tx3);margin-top:2px}
+
+/* ── FORMS ── */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;font-weight:500}
+input,select{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:7px 10px;font-size:12px;color:var(--tx);font-family:var(--f);outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--ac)}
+input[readonly]{color:var(--tx2);background:rgba(0,0,0,.3);cursor:default}
+.frow{display:flex;gap:8px;flex-wrap:wrap}
+.fhalf{flex:1 1 130px}
+.sh{font-size:9px;color:var(--ac);text-transform:uppercase;letter-spacing:.09em;font-weight:600;margin:6px 0 8px;display:flex;align-items:center;gap:6px}
+.sh::after{content:'';flex:1;height:1px;background:var(--bd)}
+.fml{font-size:9px;color:var(--tx3);margin-top:2px;font-family:var(--m)}
+hr.dv{border:none;border-top:1px solid var(--bd);margin:10px 0}
+
+/* ── BUTTONS ── */
+.btn{font-size:12px;font-weight:500;padding:7px 16px;border-radius:var(--r);cursor:pointer;transition:all .15s;font-family:var(--f);display:inline-flex;align-items:center;gap:6px}
+.bp{background:var(--ac);color:#fff;border:none}.bp:hover{background:var(--ac2)}
+.bo{background:transparent;color:var(--ac);border:1px solid var(--ac)}.bo:hover{background:rgba(224,120,72,.1)}
+.bg{background:transparent;color:var(--tx2);border:1px solid var(--bd2);font-size:11px;padding:4px 11px}
+.bg:hover{border-color:var(--tx2);color:var(--tx)}
+.bsm{font-size:11px;padding:3px 9px;border-radius:5px;cursor:pointer;background:transparent;border:1px solid var(--bd2);color:var(--tx3);font-family:var(--f);transition:all .12s}
+.bsm:hover{border-color:var(--rd);color:var(--rd)}
+.bsm-buy{border-color:rgba(61,184,122,.4);color:var(--gn)}.bsm-buy:hover{background:rgba(61,184,122,.1)}
+.bsm-sell{border-color:rgba(224,120,72,.4);color:var(--ac)}.bsm-sell:hover{background:rgba(224,120,72,.1)}
+.bsm-note{border-color:rgba(212,160,64,.4);color:var(--gold)}.bsm-note:hover{background:rgba(212,160,64,.1)}
+.bt{background:transparent;color:var(--tx2);border:none;font-size:12px;padding:5px 12px;cursor:pointer;font-family:var(--f);transition:all .15s;border-radius:5px}
+.bt.active{background:var(--bg3);color:var(--tx);font-weight:500}
+.bt:hover:not(.active){color:var(--tx)}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:7px 9px;font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--bd);font-weight:500;white-space:nowrap}
+td{padding:8px 9px;border-bottom:1px solid rgba(37,37,47,.7);color:#C0BEC8;vertical-align:middle;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.er td{text-align:center;color:var(--tx3);padding:20px;font-style:italic}
+
+/* ── TAGS ── */
+.tag{display:inline-block;font-size:9px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap;letter-spacing:.02em}
+.tg{background:rgba(61,184,122,.12);color:var(--gn);border:1px solid rgba(61,184,122,.25)}
+.to{background:rgba(224,120,72,.12);color:var(--ac);border:1px solid rgba(224,120,72,.25)}
+.tr{background:rgba(217,85,85,.12);color:var(--rd);border:1px solid rgba(217,85,85,.25)}
+.tn{background:var(--bg3);color:var(--tx2);border:1px solid var(--bd)}
+.tgold{background:rgba(212,160,64,.12);color:var(--gold);border:1px solid rgba(212,160,64,.25)}
+
+/* ── ALERTS ── */
+.al{font-size:12px;padding:9px 13px;border-radius:var(--r);margin-bottom:10px;display:flex;align-items:flex-start;gap:8px}
+.aok{background:rgba(61,184,122,.08);border:1px solid rgba(61,184,122,.25);color:var(--gn)}
+.aerr{background:rgba(217,85,85,.08);border:1px solid rgba(217,85,85,.25);color:var(--rd)}
+.awarn{background:rgba(212,160,64,.08);border:1px solid rgba(212,160,64,.25);color:var(--gold)}
+
+/* ── CHART ── */
+.ch{height:150px;margin-top:6px}
+
+/* ── CONTRACT NOTE MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--r2);width:100%;max-width:680px;overflow:hidden}
+.note-doc{font-family:'DM Sans',sans-serif;color:#1a1a1a;font-size:12px;line-height:1.5}
+.note-header{background:#0A0C12;padding:20px 28px;display:flex;justify-content:space-between;align-items:center}
+.note-header-co{font-family:'Playfair Display',serif;font-size:18px;font-weight:500;color:#fff}
+.note-header-co span{color:#E07848}
+.note-badge{font-size:10px;padding:4px 12px;border-radius:20px;font-weight:600;letter-spacing:.05em}
+.note-badge-buy{background:rgba(61,184,122,.2);color:#3DB87A;border:1px solid rgba(61,184,122,.4)}
+.note-badge-sell{background:rgba(224,120,72,.2);color:#E07848;border:1px solid rgba(224,120,72,.4)}
+.note-body{padding:24px 28px}
+.note-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #e8e8e8}
+.note-meta-item label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;display:block;margin-bottom:1px}
+.note-meta-item span{font-size:12px;color:#1a1a1a;font-weight:500}
+.note-line-title{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:8px;font-weight:600}
+.note-lines{border:1px solid #e8e8e8;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.note-line{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #f0f0f0;font-size:12px}
+.note-line:last-child{border-bottom:none}
+.note-line.total{background:#f8f8f8;font-weight:600}
+.note-line.highlight{background:#FFF8F4;border-top:1px solid #F5C4A0}
+.note-line span:first-child{color:#555}
+.note-line span:last-child{font-weight:500;color:#1a1a1a;font-variant-numeric:tabular-nums}
+.note-footer-doc{font-size:10px;color:#888;border-top:1px solid #e8e8e8;padding-top:12px;line-height:1.7}
+.note-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 28px;border-top:1px solid #e8e8e8;background:#fafafa}
+.note-print-btn{font-size:12px;padding:7px 16px;border-radius:6px;cursor:pointer;font-family:var(--f);font-weight:500}
+.note-print-btn.primary{background:#0A0C12;color:#fff;border:none}
+.note-print-btn.secondary{background:transparent;border:1px solid #ddd;color:#555}
+
+/* ── PRINT ── */
+@media print{
+  body{background:#fff}
+  #app-screen{background:#fff}
+  .app-shell,.sidebar,nav,.no-print{display:none!important}
+  .modal-overlay{position:static!important;display:block!important;padding:0!important;background:none!important}
+  .modal{max-width:100%;box-shadow:none!important}
+  .note-actions{display:none!important}
+}
+
+.hidden{display:none!important}
+.sr{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.sr input{width:130px;padding:5px 9px}
+.di{width:120px}
+
+/* ── BANNER ── */
+.demo-banner{background:rgba(61,184,122,.07);border:1px solid rgba(61,184,122,.2);border-radius:var(--r);padding:9px 13px;margin-bottom:14px;font-size:11px;color:var(--gn);display:flex;align-items:center;gap:7px}
+
+/* ── FLAG ITEMS ── */
+.flag-list{padding:0}
+.flag-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.flag-item:last-child{border-bottom:none}
+.fi-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.fi-body{flex:1}
+.fi-title{font-weight:500;color:var(--tx);margin-bottom:1px}
+.fi-desc{color:var(--tx2);font-size:11px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login-screen">
+  <div class="lcard">
+    <div class="l-logo">Merits <span>Capital</span></div>
+    <div class="l-sub">Transaction & Compliance Portal &nbsp;·&nbsp; Powered by Gyann Globe</div>
+    <p style="font-size:11px;color:var(--tx2);margin-bottom:10px">Quick login:</p>
+    <div class="l-pills">
+      <div class="l-pill" onclick="qLogin('admin','admin123')"><strong>⚙ Admin</strong><span>Full access</span></div>
+      <div class="l-pill" onclick="qLogin('employee','emp123')"><strong>👤 Employee</strong><span>Entry + log</span></div>
+    </div>
+    <div class="field"><label>Username</label><input id="l-user" placeholder="admin / employee" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="field"><label>Password</label><input id="l-pass" type="password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div id="l-err" class="al aerr hidden"><i class="ti ti-alert-circle"></i><span></span></div>
+    <button class="btn bp" style="width:100%;margin-top:10px;padding:10px;font-size:13px;justify-content:center" onclick="doLogin()">Sign in →</button>
+    <div class="l-hint">admin / admin123 &nbsp;·&nbsp; employee / emp123</div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app-screen" class="hidden">
+  <nav>
+    <div class="nav-logo">Merits <span>Capital</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="ubadge" id="user-badge"></span>
+      <button class="btn bo" style="font-size:11px;padding:4px 12px" onclick="logout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main-area" id="view"></main>
+  </div>
+</div>
+
+<!-- ═══════════ CONTRACT NOTE MODAL ═══════════ -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div id="note-content"></div>
+  </div>
+</div>
+
+<script>
+// ── CREDENTIALS ───────────────────────────────────────────────────────────────
+const USERS={admin:{password:'admin123',role:'admin',name:'Admin'},employee:{password:'emp123',role:'employee',name:'Employee'}};
+
+// ── DEMO DATA ─────────────────────────────────────────────────────────────────
+const DEMO_CLIENTS=[
+  {id:'C001',name:'Rajesh Kumar Gupta',pan:'ABCPG1234D',dp_id:'IN301143-10001234',broker:'Ashok Sharma',mobile:'9811001001',email:'rajesh.gupta@gmail.com',address:'42, Vasant Vihar, New Delhi - 110057',type:'Individual',created:'2026-01-10'},
+  {id:'C002',name:'Priya Investments Pvt Ltd',pan:'AABCP9876B',dp_id:'IN301143-10005678',broker:'Vinod Mehta',mobile:'9811002002',email:'priya.inv@company.com',address:'Plot 7, Connaught Place, New Delhi - 110001',type:'Company',created:'2026-01-15'},
+  {id:'C003',name:'Suresh Nair HUF',pan:'AAFHS5432K',dp_id:'IN301143-10009012',broker:'Ashok Sharma',mobile:'9822003003',email:'suresh.nair@gmail.com',address:'14-B, Bandra West, Mumbai - 400050',type:'HUF',created:'2026-02-01'},
+  {id:'C004',name:'Anita Reddy',pan:'BKRPA7654F',dp_id:'IN301143-10003456',broker:'Ramesh Iyer',mobile:'9833004004',email:'anita.reddy@gmail.com',address:'22, Jubilee Hills, Hyderabad - 500033',type:'Individual',created:'2026-02-20'},
+  {id:'C005',name:'Kapoor Family Trust',pan:'AACTK3210M',dp_id:'IN301143-10007890',broker:'Vinod Mehta',mobile:'9844005005',email:'kapoor.trust@email.com',address:'8, Alipore Road, Kolkata - 700027',type:'Trust',created:'2026-03-05'},
+  {id:'C006',name:'Vikram Singh',pan:'DKPVS8901C',dp_id:'IN301143-10002345',broker:'Ramesh Iyer',mobile:'9855006006',email:'vikram.singh@gmail.com',address:'B-12, Sector 50, Noida - 201301',type:'Individual',created:'2026-03-18'},
+];
+
+const DEMO_TXNS=[
+  {id:'T001',date:'2026-05-02',deal_no:'DL001',remisier:'Ashok Sharma',share_name:'Jio Financial Services',buy_client:'Rajesh Kumar Gupta',buy_qty:500,buy_our_price:310,buy_spa_rate:305,buy_amount:152500,buy_payment_paid:152500,buy_tds_deducted:1525,buy_net_payable:-1525,sell_client:'Priya Investments Pvt Ltd',sell_qty:500,sell_our_price:312,sell_spa_rate:318,sell_amount:159000,sell_payment_recd:159000,sell_tds_receivable:1590,sell_net_receivable:-1590,commission:2500,paid_commission:2500,net_commission:0,share_debited:'IN301143-10005678',share_credited:'IN301143-10001234',remark:'Both sides matched',created_at:'2026-05-02T10:30:00'},
+  {id:'T002',date:'2026-05-05',deal_no:'DL002',remisier:'Vinod Mehta',share_name:'Tata Technologies',buy_client:'Suresh Nair HUF',buy_qty:200,buy_our_price:1050,buy_spa_rate:1040,buy_amount:208000,buy_payment_paid:208000,buy_tds_deducted:2080,buy_net_payable:-2080,sell_client:'Kapoor Family Trust',sell_qty:200,sell_our_price:1055,sell_spa_rate:1060,sell_amount:212000,sell_payment_recd:212000,sell_tds_receivable:2120,sell_net_receivable:-2120,commission:2200,paid_commission:1800,net_commission:400,share_debited:'IN301143-10007890',share_credited:'IN301143-10009012',remark:'',created_at:'2026-05-05T11:15:00'},
+  {id:'T003',date:'2026-05-08',deal_no:'DL003',remisier:'Ramesh Iyer',share_name:'NSDL',buy_client:'Anita Reddy',buy_qty:150,buy_our_price:780,buy_spa_rate:772,buy_amount:115800,buy_payment_paid:115800,buy_tds_deducted:1158,buy_net_payable:-1158,sell_client:'Vikram Singh',sell_qty:150,sell_our_price:785,sell_spa_rate:792,sell_amount:118800,sell_payment_recd:118800,sell_tds_receivable:1188,sell_net_receivable:-1188,commission:1800,paid_commission:1200,net_commission:600,share_debited:'IN301143-10002345',share_credited:'IN301143-10003456',remark:'',created_at:'2026-05-08T09:45:00'},
+  {id:'T004',date:'2026-05-12',deal_no:'DL004',remisier:'Ashok Sharma',share_name:'NSE Ltd',buy_client:'Rajesh Kumar Gupta',buy_qty:300,buy_our_price:2200,buy_spa_rate:2180,buy_amount:654000,buy_payment_paid:400000,buy_tds_deducted:6540,buy_net_payable:247460,sell_client:'',sell_qty:0,sell_our_price:0,sell_spa_rate:0,sell_amount:0,sell_payment_recd:0,sell_tds_receivable:0,sell_net_receivable:0,commission:6000,paid_commission:3000,net_commission:3000,share_debited:'',share_credited:'IN301143-10001234',remark:'Buy only - hold position',created_at:'2026-05-12T14:20:00'},
+  {id:'T005',date:'2026-05-15',deal_no:'DL005',remisier:'Vinod Mehta',share_name:'HDB Financial Services',buy_client:'Kapoor Family Trust',buy_qty:400,buy_our_price:890,buy_spa_rate:882,buy_amount:352800,buy_payment_paid:352800,buy_tds_deducted:3528,buy_net_payable:-3528,sell_client:'Suresh Nair HUF',sell_qty:400,sell_our_price:895,sell_spa_rate:905,sell_amount:362000,sell_payment_recd:362000,sell_tds_receivable:3620,sell_net_receivable:-3620,commission:5600,paid_commission:2800,net_commission:2800,share_debited:'IN301143-10009012',share_credited:'IN301143-10007890',remark:'HDB Q1 block deal',created_at:'2026-05-15T10:00:00'},
+  {id:'T006',date:'2026-05-19',deal_no:'DL006',remisier:'Ramesh Iyer',share_name:'Tata Technologies',buy_client:'Vikram Singh',buy_qty:100,buy_our_price:1080,buy_spa_rate:1070,buy_amount:107000,buy_payment_paid:107000,buy_tds_deducted:1070,buy_net_payable:-1070,sell_client:'Anita Reddy',sell_qty:100,sell_our_price:1082,sell_spa_rate:1090,sell_amount:109000,sell_payment_recd:109000,sell_tds_receivable:1090,sell_net_receivable:-1090,commission:1800,paid_commission:900,net_commission:900,share_debited:'IN301143-10003456',share_credited:'IN301143-10002345',remark:'',created_at:'2026-05-19T12:30:00'},
+  {id:'T007',date:'2026-05-22',deal_no:'',remisier:'Ashok Sharma',share_name:'BSE Ltd',buy_client:'Priya Investments Pvt Ltd',buy_qty:250,buy_our_price:3400,buy_spa_rate:3380,buy_amount:845000,buy_payment_paid:500000,buy_tds_deducted:8450,buy_net_payable:336550,sell_client:'Rajesh Kumar Gupta',sell_qty:250,sell_our_price:3402,sell_spa_rate:3420,sell_amount:855000,sell_payment_recd:855000,sell_tds_receivable:8550,sell_net_receivable:-8550,commission:15000,paid_commission:5000,net_commission:10000,share_debited:'IN301143-10001234',share_credited:'IN301143-10005678',remark:'Missing Deal No.',created_at:'2026-05-22T15:45:00'},
+  {id:'T008',date:'2026-05-26',deal_no:'DL008',remisier:'Vinod Mehta',share_name:'NSDL',buy_client:'Suresh Nair HUF',buy_qty:180,buy_our_price:800,buy_spa_rate:792,buy_amount:142560,buy_payment_paid:142560,buy_tds_deducted:1426,buy_net_payable:-1426,sell_client:'Kapoor Family Trust',sell_qty:180,sell_our_price:802,sell_spa_rate:810,sell_amount:145800,sell_payment_recd:145800,sell_tds_receivable:1458,sell_net_receivable:-1458,commission:2520,paid_commission:1200,net_commission:1320,share_debited:'IN301143-10007890',share_credited:'IN301143-10009012',remark:'',created_at:'2026-05-26T11:00:00'},
+  {id:'T009',date:'2026-05-29',deal_no:'DL009',remisier:'Ramesh Iyer',share_name:'Jio Financial Services',buy_client:'Anita Reddy',buy_qty:350,buy_our_price:325,buy_spa_rate:320,buy_amount:112000,buy_payment_paid:0,buy_tds_deducted:1120,buy_net_payable:110880,sell_client:'Vikram Singh',sell_qty:350,sell_our_price:326,sell_spa_rate:333,sell_amount:116550,sell_payment_recd:116550,sell_tds_receivable:1166,sell_net_receivable:-1166,commission:3500,paid_commission:1750,net_commission:1750,share_debited:'IN301143-10002345',share_credited:'IN301143-10003456',remark:'Payment pending from buyer',created_at:'2026-05-29T09:15:00'},
+  {id:'T010',date:'2026-06-03',deal_no:'DL010',remisier:'Ashok Sharma',share_name:'NSE Ltd',buy_client:'Rajesh Kumar Gupta',buy_qty:100,buy_our_price:2250,buy_spa_rate:2230,buy_amount:223000,buy_payment_paid:223000,buy_tds_deducted:2230,buy_net_payable:-2230,sell_client:'Priya Investments Pvt Ltd',sell_qty:100,sell_our_price:2252,sell_spa_rate:2265,sell_amount:226500,sell_payment_recd:226500,sell_tds_receivable:2265,sell_net_receivable:-2265,commission:3000,paid_commission:1500,net_commission:1500,share_debited:'IN301143-10005678',share_credited:'IN301143-10001234',remark:'',created_at:'2026-06-03T10:00:00'},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentUser=null,volChart=null;
+let txns=JSON.parse(localStorage.getItem('mc_txns')||'null')||DEMO_TXNS;
+let clients=JSON.parse(localStorage.getItem('mc_clients')||'null')||DEMO_CLIENTS;
+
+const save=(k,d)=>localStorage.setItem(k,JSON.stringify(d));
+const uid=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const today=()=>new Date().toISOString().split('T')[0];
+const fmt=(n,d=2)=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:d});
+const esc=s=>{const d=document.createElement('div');d.textContent=s||'';return d.innerHTML};
+const fmtDate=s=>{if(!s)return'—';const p=s.split('-');return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:s};
+
+// ── FORMULAS (matched to Excel Sheet1 col layout) ─────────────────────────────
+const calcBuyAmt=(q,spa)=>+(q*spa).toFixed(2);
+const calcNetPayable=(amt,paid,tds)=>+(amt-paid-tds).toFixed(2);
+const calcSellAmt=(q,spa)=>+(q*spa).toFixed(2);
+const calcNetRecv=(amt,recd,tds)=>+(amt-recd-tds).toFixed(2);
+const calcCommission=(gbuy,hbuy,fbuy,osell,nsell,msell)=>+(((gbuy-hbuy)*fbuy)+((osell-nsell)*msell)).toFixed(2);
+const calcNetCom=(com,paid)=>+(com-paid).toFixed(2);
+
+// ── CLIENT LOOKUP ─────────────────────────────────────────────────────────────
+const getClient=name=>clients.find(c=>c.name===name)||null;
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+function qLogin(u,p){document.getElementById('l-user').value=u;document.getElementById('l-pass').value=p;doLogin();}
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim().toLowerCase(),p=document.getElementById('l-pass').value,usr=USERS[u];
+  if(usr&&usr.password===p){
+    currentUser={username:u,...usr};
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-screen').classList.remove('hidden');
+    document.getElementById('user-badge').textContent=(usr.role==='admin'?'⚙ Admin':'👤 Employee')+' · '+usr.name;
+    buildSidebar();renderTab(currentUser.role==='admin'?'dashboard':'txns');
+  } else {
+    const e=document.getElementById('l-err');e.classList.remove('hidden');e.querySelector('span').textContent='Invalid credentials.';
+  }
+}
+function logout(){currentUser=null;document.getElementById('app-screen').classList.add('hidden');document.getElementById('login-screen').classList.remove('hidden');document.getElementById('l-user').value='';document.getElementById('l-pass').value='';document.getElementById('l-err').classList.add('hidden');}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+function buildSidebar(){
+  const isA=currentUser.role==='admin';
+  const items=isA?[
+    {s:'Overview',links:[{k:'dashboard',icon:'ti-layout-dashboard',label:'Dashboard'}]},
+    {s:'Operations',links:[{k:'txns',icon:'ti-circle-plus',label:'New Transaction'},{k:'log',icon:'ti-list-details',label:'Transaction Log'},{k:'contracts',icon:'ti-file-invoice',label:'Contract Notes'}]},
+    {s:'Compliance',links:[{k:'dp',icon:'ti-scale',label:'DP Reconciliation'},{k:'tds',icon:'ti-building-bank',label:'TDS Summary'}]},
+    {s:'Master Data',links:[{k:'clients',icon:'ti-users',label:'Client Master'}]},
+  ]:[
+    {s:'Operations',links:[{k:'txns',icon:'ti-circle-plus',label:'New Transaction'},{k:'log',icon:'ti-list-details',label:'Transaction Log'},{k:'contracts',icon:'ti-file-invoice',label:'Contract Notes'}]},
+    {s:'Master Data',links:[{k:'clients',icon:'ti-users',label:'Clients'}]},
+  ];
+  document.getElementById('sidebar').innerHTML=items.map(({s,links})=>`<div class="sb-section">${s}</div>${links.map(({k,icon,label})=>`<div class="sb-item" id="sb-${k}" onclick="renderTab('${k}')"><i class="ti ${icon}" aria-hidden="true"></i>${label}</div>`).join('')}`).join('');
+}
+function setActive(k){document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));const el=document.getElementById('sb-'+k);if(el)el.classList.add('active');}
+function renderTab(k){setActive(k);if(volChart){volChart.destroy();volChart=null;}({dashboard:renderDashboard,clients:renderClients,txns:renderTxnEntry,log:renderLog,dp:renderDP,tds:renderTDS,contracts:renderContracts})[k]?.();}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const buyVol=txns.reduce((s,t)=>s+(+t.buy_amount||0),0);
+  const sellVol=txns.reduce((s,t)=>s+(+t.sell_amount||0),0);
+  const netCom=txns.reduce((s,t)=>s+(+t.net_commission||0),0);
+  const tdsDed=txns.reduce((s,t)=>s+(+t.buy_tds_deducted||0),0);
+  const tdsRecv=txns.reduce((s,t)=>s+(+t.sell_tds_receivable||0),0);
+  const missingDeal=txns.filter(t=>!t.deal_no).length;
+  const missingDP=txns.filter(t=>((+t.buy_qty>0)&&!t.share_credited)||((+t.sell_qty>0)&&!t.share_debited)).length;
+  const pendingPay=txns.filter(t=>(+t.buy_net_payable||0)>10000).length;
+  const missingRem=txns.filter(t=>!t.remisier).length;
+
+  const last14={};for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const dk=d.toISOString().split('T')[0];last14[dk]={lbl:dk.slice(5),buy:0,sell:0};}
+  txns.forEach(t=>{if(last14[t.date]){last14[t.date].buy+=(+t.buy_amount||0);last14[t.date].sell+=(+t.sell_amount||0);}});
+  const cd=Object.values(last14);
+  const totalFlags=missingDeal+missingDP+pendingPay+missingRem;
+
+  document.getElementById('view').innerHTML=`
+    <div class="demo-banner"><i class="ti ti-info-circle" style="font-size:14px" aria-hidden="true"></i>Demo — 10 pre-loaded transactions · May–Jun 2026</div>
+    <div class="mgrid">
+      ${[['Buy Volume','₹'+fmt(buyVol,0),'all transactions'],['Sell Volume','₹'+fmt(sellVol,0),'all transactions'],['Net Commission','₹'+fmt(netCom,0),'after broker payouts'],['TDS Deducted','₹'+fmt(tdsDed,0),'buy side liability'],['TDS Receivable','₹'+fmt(tdsRecv,0),'sell side credit'],['Net TDS','₹'+fmt(Math.abs(tdsDed-tdsRecv),0),(tdsDed>tdsRecv?'liability':'credit')],['Total Deals',txns.length,'transactions'],['Clients',clients.length,'registered']].map(([l,v,s])=>`<div class="metric"><div class="ml">${l}</div><div class="mv">${v}</div><div class="ms">${s}</div></div>`).join('')}
+    </div>
+    ${totalFlags>0?`
+    <div class="card card-warn">
+      <div class="ct"><span style="color:var(--rd)"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ${totalFlags} Compliance Flag${totalFlags>1?'s':''} Detected</span></div>
+      <div class="flag-list">
+        ${missingDeal?`<div class="flag-item"><div class="fi-dot" style="background:var(--rd)"></div><div class="fi-body"><div class="fi-title">${missingDeal} transaction(s) missing Deal Number</div><div class="fi-desc">Retroactive correction to Tally would trigger edit log mandate. Assign deal number before daily Tally entry.</div></div></div>`:''}
+        ${pendingPay?`<div class="flag-item"><div class="fi-dot" style="background:var(--gold)"></div><div class="fi-body"><div class="fi-title">${pendingPay} transaction(s) with outstanding buyer payment &gt; ₹10,000</div><div class="fi-desc">Net Payable (I−J−K) remains positive. Money owed but not yet received — check payment status with buyer.</div></div></div>`:''}
+        ${missingDP?`<div class="flag-item"><div class="fi-dot" style="background:var(--rd)"></div><div class="fi-body"><div class="fi-title">${missingDP} transaction(s) with missing DP debit/credit entry</div><div class="fi-desc">Shares moved on books but no demat account recorded. Settlement failure risk — check DIS status immediately.</div></div></div>`:''}
+        ${missingRem?`<div class="flag-item"><div class="fi-dot" style="background:var(--gold)"></div><div class="fi-body"><div class="fi-title">${missingRem} transaction(s) missing Remisier</div><div class="fi-desc">No broker recorded — broker invoice cannot be generated or reconciled for this deal.</div></div></div>`:''}
+      </div>
+    </div>`:`<div class="al aok no-print"><i class="ti ti-check" aria-hidden="true"></i><span>No compliance flags — all recorded transactions clean</span></div>`}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="card">
+        <div class="ct">14-Day Volume<span style="font-size:11px;color:var(--tx3);font-weight:400"><span style="color:var(--ac)">■</span> Buy &nbsp;<span style="color:var(--gn)">■</span> Sell</span></div>
+        <div class="ch"><canvas id="vc"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct">Top Shares by Volume</div>
+        <table><thead><tr><th>Share</th><th>Deals</th><th>Buy Vol</th><th>Sell Vol</th></tr></thead>
+        <tbody>${Object.entries(txns.reduce((a,t)=>{if(!a[t.share_name])a[t.share_name]={n:0,bv:0,sv:0};a[t.share_name].n++;a[t.share_name].bv+=(+t.buy_amount||0);a[t.share_name].sv+=(+t.sell_amount||0);return a},{})).sort((a,b)=>b[1].bv-a[1].bv).slice(0,5).map(([s,v])=>`<tr><td style="color:var(--tx);font-weight:500">${esc(s)}</td><td style="color:var(--tx2)">${v.n}</td><td style="color:var(--ac)">₹${fmt(v.bv,0)}</td><td style="color:var(--gn)">₹${fmt(v.sv,0)}</td></tr>`).join('')}</tbody></table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="ct">Broker Activity</div>
+      <table><thead><tr><th>Remisier</th><th>Deals</th><th>Commission Paid (₹)</th><th>Net Commission (₹)</th></tr></thead>
+      <tbody>${Object.entries(txns.reduce((a,t)=>{if(!a[t.remisier])a[t.remisier]={n:0,paid:0,net:0};a[t.remisier].n++;a[t.remisier].paid+=(+t.paid_commission||0);a[t.remisier].net+=(+t.net_commission||0);return a},{})).sort((a,b)=>b[1].paid-a[1].paid).map(([r,v])=>`<tr><td style="color:var(--tx)">${esc(r)||'—'}</td><td style="color:var(--tx2)">${v.n}</td><td style="color:var(--ac)">₹${fmt(v.paid,0)}</td><td style="color:var(--gn)">₹${fmt(v.net,0)}</td></tr>`).join('')}</tbody></table>
+    </div>`;
+  const ctx=document.getElementById('vc').getContext('2d');
+  volChart=new Chart(ctx,{type:'bar',data:{labels:cd.map(d=>d.lbl),datasets:[{label:'Buy',data:cd.map(d=>Math.round(d.buy)),backgroundColor:'#E07848',borderRadius:3,barPercentage:.45},{label:'Sell',data:cd.map(d=>Math.round(d.sell)),backgroundColor:'#3DB87A',borderRadius:3,barPercentage:.45}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#55545E',font:{size:9}},grid:{color:'#1E1E27'}},y:{ticks:{color:'#55545E',font:{size:9},callback:v=>v>=100000?'₹'+(v/100000).toFixed(1)+'L':v>=1000?'₹'+(v/1000).toFixed(0)+'K':'₹'+v},grid:{color:'#1E1E27'}}}}});
+}
+
+// ── CLIENT MASTER ─────────────────────────────────────────────────────────────
+function renderClients(){
+  const isA=currentUser.role==='admin';
+  document.getElementById('view').innerHTML=`
+    ${isA?`<div class="card">
+      <div class="ct">Add Client</div>
+      <div id="c-msg"></div>
+      <div class="frow">${[['c-name','Full Name / Entity'],['c-pan','PAN'],['c-dp','DP ID'],['c-broker','Remisier / Broker'],['c-mobile','Mobile'],['c-email','Email']].map(([id,lbl])=>`<div class="fhalf"><div class="field"><label>${lbl}</label><input id="${id}"/></div></div>`).join('')}
+      <div class="fhalf"><div class="field"><label>Address</label><input id="c-addr"/></div></div>
+      <div class="fhalf"><div class="field"><label>Type</label><select id="c-type">${['Individual','HUF','Company','LLP','Trust'].map(t=>`<option>${t}</option>`).join('')}</select></div></div></div>
+      <button class="btn bp" onclick="saveClient()"><i class="ti ti-plus" aria-hidden="true"></i>Save Client</button>
+    </div>`:''}
+    <div class="card">
+      <div class="ct">Client Master (${clients.length})<input id="c-srch" placeholder="Search name / PAN…" style="width:180px;padding:5px 9px" oninput="filterClients()"/></div>
+      <div class="tw"><table>
+        <thead><tr><th>Name</th><th>PAN</th><th>DP ID</th><th>Broker</th><th>Mobile</th><th>Type</th>${isA?'<th></th>':''}</tr></thead>
+        <tbody id="c-tbody"></tbody></table></div></div>`;
+  filterClients();
+}
+function filterClients(){
+  const q=(document.getElementById('c-srch')?.value||'').toLowerCase();
+  const list=q?clients.filter(c=>c.name.toLowerCase().includes(q)||c.pan.toLowerCase().includes(q)):clients;
+  const isA=currentUser.role==='admin';
+  document.getElementById('c-tbody').innerHTML=list.length===0?`<tr class="er"><td colspan="7">No clients.</td></tr>`:list.map(c=>`<tr><td style="color:var(--tx);font-weight:500">${esc(c.name)}</td><td style="font-family:var(--m);font-size:10px;color:var(--gn)">${esc(c.pan)}</td><td style="font-family:var(--m);font-size:10px">${esc(c.dp_id)}</td><td>${esc(c.broker)}</td><td>${esc(c.mobile)}</td><td><span class="tag tn">${esc(c.type)}</span></td>${isA?`<td><button class="bsm" onclick="delClient('${c.id}')">✕</button></td>`:''}</tr>`).join('');
+}
+function saveClient(){const name=gv('c-name'),pan=gv('c-pan');if(!name||!pan){showMsg('c-msg','err','Name and PAN required.');return;}clients.push({id:uid(),name,pan,dp_id:gv('c-dp'),broker:gv('c-broker'),mobile:gv('c-mobile'),email:gv('c-email'),address:gv('c-addr'),type:gv('c-type'),created:today()});save('mc_clients',clients);showMsg('c-msg','ok','Client saved.');renderClients();}
+function delClient(id){if(confirm('Remove client?')){clients=clients.filter(c=>c.id!==id);save('mc_clients',clients);renderClients();}}
+
+// ── TXN ENTRY ─────────────────────────────────────────────────────────────────
+function renderTxnEntry(){
+  const cOpts=`<option value="">— select client —</option>`+clients.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  document.getElementById('view').innerHTML=`
+    <div class="demo-banner"><i class="ti ti-calculator" style="font-size:14px" aria-hidden="true"></i>Formulas: Buy Amt = Qty×SPA · Net Payable = Amt−Paid−TDS · Commission = (Our Buy−SPA)×Qty + (SPA−Our Sell)×Qty · Net Com = Commission−Paid</div>
+    <div class="card">
+      <div class="ct">New Transaction Entry</div>
+      <div id="t-msg"></div>
+      <div class="sh">Deal Info</div>
+      <div class="frow">
+        <div class="fhalf"><div class="field"><label>Date</label><input id="t-date" type="date" value="${today()}"/></div></div>
+        <div class="fhalf"><div class="field"><label>Deal S.No.</label><input id="t-deal" placeholder="e.g. DL011"/></div></div>
+        <div class="fhalf"><div class="field"><label>Share Name</label><input id="t-share"/></div></div>
+        <div class="fhalf"><div class="field"><label>Remisier</label><input id="t-rem"/></div></div>
+      </div>
+      <div class="sh">Buy Side</div>
+      <div class="frow">
+        <div class="fhalf"><div class="field"><label>Buyer (Client)</label><select id="t-bcl">${cOpts}</select></div></div>
+        <div class="fhalf"><div class="field"><label>Buy Qty (F)</label><input id="t-bqty" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>Our Buy Price (G)</label><input id="t-bpr" type="number" oninput="autoCalc()"/><div class="fml">Commission calc only</div></div></div>
+        <div class="fhalf"><div class="field"><label>Buy SPA Rate (H)</label><input id="t-bspa" type="number" oninput="autoCalc()"/><div class="fml">I = F × H</div></div></div>
+        <div class="fhalf"><div class="field"><label>Buy Amount (I = F×H)</label><input id="t-bamt" type="number" readonly/></div></div>
+        <div class="fhalf"><div class="field"><label>Payment Paid (J)</label><input id="t-bpaid" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>TDS Deducted (K)</label><input id="t-btds" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>Net Payable (L = I−J−K)</label><input id="t-bnet" type="number" readonly/></div></div>
+      </div>
+      <div class="sh">Sell Side</div>
+      <div class="frow">
+        <div class="fhalf"><div class="field"><label>Seller (Client)</label><select id="t-scl">${cOpts}</select></div></div>
+        <div class="fhalf"><div class="field"><label>Sell Qty (M)</label><input id="t-sqty" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>Our Sell Price (N)</label><input id="t-spr" type="number" oninput="autoCalc()"/><div class="fml">Commission calc only</div></div></div>
+        <div class="fhalf"><div class="field"><label>Sell SPA Rate (O)</label><input id="t-sspa" type="number" oninput="autoCalc()"/><div class="fml">P = O × M</div></div></div>
+        <div class="fhalf"><div class="field"><label>Sell Amount (P = O×M)</label><input id="t-samt" type="number" readonly/></div></div>
+        <div class="fhalf"><div class="field"><label>Payments Recd (Q)</label><input id="t-srecd" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>TDS Receivable (R)</label><input id="t-stds" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>Net Receivable (S = P−Q−R)</label><input id="t-snet" type="number" readonly/></div></div>
+      </div>
+      <div class="sh">Commission & DP Transfer</div>
+      <div class="frow">
+        <div class="fhalf"><div class="field"><label>Commission (U = ((G−H)×F)+((O−N)×M))</label><input id="t-com" type="number" readonly/><div class="fml">Merits margin</div></div></div>
+        <div class="fhalf"><div class="field"><label>Paid Commission (V)</label><input id="t-pcom" type="number" oninput="autoCalc()"/></div></div>
+        <div class="fhalf"><div class="field"><label>Net Commission (W = U−V)</label><input id="t-ncom" type="number" readonly/></div></div>
+        <div class="fhalf"><div class="field"><label>Commission %</label><input id="t-cpct" type="number"/></div></div>
+        <div class="fhalf"><div class="field"><label>Share Debited (Seller DP)</label><input id="t-deb" placeholder="DP account ID"/></div></div>
+        <div class="fhalf"><div class="field"><label>Share Credited (Buyer DP)</label><input id="t-cred" placeholder="DP account ID"/></div></div>
+      </div>
+      <hr class="dv"/>
+      <div class="field"><label>Remark</label><input id="t-rem2" placeholder="Optional note…"/></div>
+      <button class="btn bp" onclick="saveTxn()"><i class="ti ti-device-floppy" aria-hidden="true"></i>Save Transaction</button>
+    </div>`;
+}
+function autoCalc(){
+  const bq=+gv('t-bqty')||0,bg=+gv('t-bpr')||0,bh=+gv('t-bspa')||0,bj=+gv('t-bpaid')||0,bk=+gv('t-btds')||0;
+  const sq=+gv('t-sqty')||0,sn=+gv('t-spr')||0,so=+gv('t-sspa')||0,sq2=+gv('t-srecd')||0,sr=+gv('t-stds')||0;
+  const pv=+gv('t-pcom')||0;
+  const ba=calcBuyAmt(bq,bh),sa=calcSellAmt(sq,so),com=calcCommission(bg,bh,bq,so,sn,sq);
+  sv('t-bamt',ba||'');sv('t-bnet',calcNetPayable(ba,bj,bk)||'');
+  sv('t-samt',sa||'');sv('t-snet',calcNetRecv(sa,sq2,sr)||'');
+  sv('t-com',com||'');sv('t-ncom',calcNetCom(com,pv)||'');
+}
+function saveTxn(){
+  if(!gv('t-date')||!gv('t-share')){showMsg('t-msg','err','Date and Share Name required.');return;}
+  const bq=+gv('t-bqty')||0,bg=+gv('t-bpr')||0,bh=+gv('t-bspa')||0,bj=+gv('t-bpaid')||0,bk=+gv('t-btds')||0;
+  const sq=+gv('t-sqty')||0,sn=+gv('t-spr')||0,so=+gv('t-sspa')||0,sq2=+gv('t-srecd')||0,sr=+gv('t-stds')||0;
+  const pv=+gv('t-pcom')||0;const ba=calcBuyAmt(bq,bh),sa=calcSellAmt(sq,so),com=calcCommission(bg,bh,bq,so,sn,sq);
+  txns.push({id:uid(),date:gv('t-date'),deal_no:gv('t-deal'),remisier:gv('t-rem'),share_name:gv('t-share'),
+    buy_client:gv('t-bcl'),buy_qty:bq,buy_our_price:bg,buy_spa_rate:bh,buy_amount:ba,buy_payment_paid:bj,buy_tds_deducted:bk,buy_net_payable:calcNetPayable(ba,bj,bk),
+    sell_client:gv('t-scl'),sell_qty:sq,sell_our_price:sn,sell_spa_rate:so,sell_amount:sa,sell_payment_recd:sq2,sell_tds_receivable:sr,sell_net_receivable:calcNetRecv(sa,sq2,sr),
+    commission:com,commission_pct:+gv('t-cpct')||0,paid_commission:pv,net_commission:calcNetCom(com,pv),
+    share_debited:gv('t-deb'),share_credited:gv('t-cred'),remark:gv('t-rem2'),created_at:new Date().toISOString()});
+  save('mc_txns',txns);showMsg('t-msg','ok','Transaction saved.');renderTxnEntry();
+}
+
+// ── TRANSACTION LOG ───────────────────────────────────────────────────────────
+function renderLog(){
+  const isA=currentUser.role==='admin';
+  document.getElementById('view').innerHTML=`
+    <div class="card">
+      <div class="ct">Transaction Log (${txns.length})
+        <div class="sr">
+          <input id="lq" placeholder="Search…" oninput="filterLog()"/>
+          <input class="di" id="lf" type="date" oninput="filterLog()"/>
+          <span style="color:var(--tx3);font-size:11px">to</span>
+          <input class="di" id="lt" type="date" oninput="filterLog()"/>
+          <button class="btn bo" style="font-size:11px;padding:4px 12px" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i>CSV</button>
+        </div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>Deal</th><th>Share</th><th>Remisier</th><th>Buyer</th><th>Buy Amt</th><th>Net Pay</th><th>Seller</th><th>Sell Amt</th><th>Net Recv</th><th>Commission</th><th>Net Com</th><th>DP Status</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="ltbody"></tbody></table></div></div>`;
+  filterLog();
+}
+function filterLog(){
+  const q=(document.getElementById('lq')?.value||'').toLowerCase();
+  const f=document.getElementById('lf')?.value||'',t2=document.getElementById('lt')?.value||'';
+  const isA=currentUser.role==='admin';
+  const list=txns.filter(t=>{const mq=!q||[t.share_name,t.remisier,t.buy_client,t.sell_client,t.deal_no].some(x=>(x||'').toLowerCase().includes(q));return mq&&(!f||t.date>=f)&&(!t2||t.date<=t2);}).slice().reverse();
+  document.getElementById('ltbody').innerHTML=list.length===0?`<tr class="er"><td colspan="15">No transactions found.</td></tr>`:list.map(t=>{
+    const dpOk=(+t.buy_qty>0?!!t.share_credited:true)&&(+t.sell_qty>0?!!t.share_debited:true);
+    const nPayPos=(+t.buy_net_payable||0)>10000;
+    return`<tr>
+      <td style="color:var(--tx2)">${fmtDate(t.date)}</td>
+      <td style="font-family:var(--m);font-size:10px;color:${t.deal_no?'var(--ac)':'var(--rd)'}">${esc(t.deal_no)||'⚠ None'}</td>
+      <td style="color:var(--tx);font-weight:500">${esc(t.share_name)}</td>
+      <td style="color:var(--tx2)">${esc(t.remisier)||'—'}</td>
+      <td><span class="tag tg">${esc(t.buy_client)||'—'}</span></td>
+      <td>₹${fmt(t.buy_amount,0)}</td>
+      <td style="color:${nPayPos?'var(--rd)':'var(--gn)'}">₹${fmt(t.buy_net_payable,0)}</td>
+      <td><span class="tag to">${esc(t.sell_client)||'—'}</span></td>
+      <td>₹${fmt(t.sell_amount,0)}</td>
+      <td>₹${fmt(t.sell_net_receivable,0)}</td>
+      <td style="color:var(--gn)">₹${fmt(t.commission,0)}</td>
+      <td style="color:var(--gn);font-weight:500">₹${fmt(t.net_commission,0)}</td>
+      <td><span class="tag ${dpOk?'tg':'tr'}">${dpOk?'✓ OK':'⚠ Gap'}</span></td>
+      <td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;color:${t.remark?.startsWith('⚠')||t.remark?.includes('Missing')?'var(--gold)':'var(--tx3)'}">${esc(t.remark)||'—'}</td>
+      <td style="display:flex;gap:4px;flex-wrap:nowrap">
+        ${t.buy_client?`<button class="bsm bsm-buy" onclick="openNote('${t.id}','buy')" title="Purchase Note">P</button>`:''}
+        ${t.sell_client?`<button class="bsm bsm-sell" onclick="openNote('${t.id}','sell')" title="Sale Note">S</button>`:''}
+        ${isA?`<button class="bsm" onclick="delTxn('${t.id}')">✕</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+function delTxn(id){if(confirm('Delete transaction? This action is logged.')){txns=txns.filter(t=>t.id!==id);save('mc_txns',txns);filterLog();}}
+function exportCSV(){
+  const h=['Date','Deal No','Remisier','Share','Buyer','Buy Qty','Our Buy Price','Buy SPA Rate','Buy Amount(I=F*H)','Payment Paid','TDS Deducted','Net Payable(L=I-J-K)','Seller','Sell Qty','Our Sell Price','Sell SPA Rate','Sell Amount(P=O*M)','Payments Recd','TDS Receivable','Net Receivable(S=P-Q-R)','Commission(U)','Commission%','Paid Commission','Net Commission(W=U-V)','Share Debited','Share Credited','Remark'];
+  const rows=txns.map(t=>[t.date,t.deal_no,t.remisier,t.share_name,t.buy_client,t.buy_qty,t.buy_our_price,t.buy_spa_rate,t.buy_amount,t.buy_payment_paid,t.buy_tds_deducted,t.buy_net_payable,t.sell_client,t.sell_qty,t.sell_our_price,t.sell_spa_rate,t.sell_amount,t.sell_payment_recd,t.sell_tds_receivable,t.sell_net_receivable,t.commission,t.commission_pct,t.paid_commission,t.net_commission,t.share_debited,t.share_credited,t.remark]);
+  const csv=[h,...rows].map(r=>r.map(x=>`"${(x||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='merits_transactions.csv';a.click();
+}
+
+// ── CONTRACT NOTES ─────────────────────────────────────────────────────────────
+function renderContracts(){
+  document.getElementById('view').innerHTML=`
+    <div class="card">
+      <div class="ct">Contract Notes</div>
+      <p class="muted" style="font-size:12px;color:var(--tx2);margin-bottom:14px">Generate Purchase or Sale contract notes from any transaction. Click P (Purchase) or S (Sale) on any row to preview and print as PDF.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Date</th><th>Deal</th><th>Share</th><th>Buyer</th><th>Buy Amt</th><th>Seller</th><th>Sell Amt</th><th>Generate</th></tr></thead>
+        <tbody>${txns.slice().reverse().map(t=>`<tr>
+          <td style="color:var(--tx2)">${fmtDate(t.date)}</td>
+          <td style="font-family:var(--m);font-size:10px;color:var(--ac)">${esc(t.deal_no)||'—'}</td>
+          <td style="color:var(--tx);font-weight:500">${esc(t.share_name)}</td>
+          <td><span class="tag tg">${esc(t.buy_client)||'—'}</span></td>
+          <td>₹${fmt(t.buy_amount,0)}</td>
+          <td><span class="tag to">${esc(t.sell_client)||'—'}</span></td>
+          <td>₹${fmt(t.sell_amount,0)}</td>
+          <td style="display:flex;gap:5px">
+            ${t.buy_client?`<button class="btn bsm-buy" style="font-size:11px;padding:4px 12px;border-radius:5px;cursor:pointer;border:1px solid rgba(61,184,122,.4);background:transparent;color:var(--gn);font-family:var(--f);transition:all .12s" onclick="openNote('${t.id}','buy')">Purchase Note</button>`:''}
+            ${t.sell_client?`<button class="btn bsm-sell" style="font-size:11px;padding:4px 12px;border-radius:5px;cursor:pointer;border:1px solid rgba(224,120,72,.4);background:transparent;color:var(--ac);font-family:var(--f);transition:all .12s" onclick="openNote('${t.id}','sell')">Sale Note</button>`:''}
+          </td>
+        </tr>`).join('')}</tbody></table></div></div>`;
+}
+
+// ── NOTE GENERATION ───────────────────────────────────────────────────────────
+function openNote(txnId, type){
+  const t=txns.find(x=>x.id===txnId);if(!t)return;
+  const isBuy=type==='buy';
+  const client=getClient(isBuy?t.buy_client:t.sell_client);
+  const noteNo=`MC-${isBuy?'PN':'SN'}-${t.deal_no||t.id}-${Date.now().toString().slice(-4)}`;
+  const today2=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+  const lines=isBuy?[
+    ['Share (Unlisted)', t.share_name],
+    ['Deal Reference', t.deal_no||'Pending'],
+    ['Transaction Date', fmtDate(t.date)],
+    ['Remisier / Broker', t.remisier||'—'],
+    ['Quantity (F)', `${fmt(t.buy_qty,0)} shares`],
+    ['SPA Rate (H)', `₹${fmt(t.buy_spa_rate)} per share`],
+    ['Our Price (G)', `₹${fmt(t.buy_our_price)} per share`],
+    ['Gross Consideration (I = F×H)', `₹${fmt(t.buy_amount,0)}`],
+    ['TDS Deducted (K)', `₹${fmt(t.buy_tds_deducted,0)}`],
+    ['Payment Received (J)', `₹${fmt(t.buy_payment_paid,0)}`],
+  ]:[
+    ['Share (Unlisted)', t.share_name],
+    ['Deal Reference', t.deal_no||'Pending'],
+    ['Transaction Date', fmtDate(t.date)],
+    ['Remisier / Broker', t.remisier||'—'],
+    ['Quantity (M)', `${fmt(t.sell_qty,0)} shares`],
+    ['SPA Rate (O)', `₹${fmt(t.sell_spa_rate)} per share`],
+    ['Our Price (N)', `₹${fmt(t.sell_our_price)} per share`],
+    ['Gross Consideration (P = O×M)', `₹${fmt(t.sell_amount,0)}`],
+    ['TDS Receivable (R)', `₹${fmt(t.sell_tds_receivable,0)}`],
+    ['Payments Received (Q)', `₹${fmt(t.sell_payment_recd,0)}`],
+  ];
+
+  const netVal=isBuy?t.buy_net_payable:t.sell_net_receivable;
+  const netLabel=isBuy?'Net Payable (L = I−J−K)':'Net Receivable (S = P−Q−R)';
+  const netColor=isBuy?(+netVal>0?'#D95555':'#3DB87A'):'#3DB87A';
+  const dpField=isBuy?t.share_credited:t.share_debited;
+  const dpLabel=isBuy?'Share Credited to Buyer DP':'Share Debited from Seller DP';
+
+  document.getElementById('note-content').innerHTML=`
+    <div class="note-doc">
+      <div class="note-header">
+        <div>
+          <div class="note-header-co">Merits <span>Capital</span></div>
+          <div style="font-size:10px;color:#9896A0;margin-top:2px;font-family:'DM Sans',sans-serif">Unlisted Share ${isBuy?'Purchase':'Sale'} Contract Note</div>
+        </div>
+        <span class="note-badge ${isBuy?'note-badge-buy':'note-badge-sell'}">${isBuy?'PURCHASE NOTE':'SALE NOTE'}</span>
+      </div>
+      <div class="note-body">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #e8e8e8">
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">Note Number</div>
+            <div style="font-size:13px;font-weight:600;color:#1a1a1a;font-family:'DM Mono',monospace">${noteNo}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">Issued On</div>
+            <div style="font-size:12px;font-weight:500;color:#1a1a1a">${today2}</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-bottom:18px;padding:14px;background:#f8f8f8;border-radius:6px">
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">${isBuy?'Buyer':'Seller'}</div>
+            <div style="font-size:13px;font-weight:600;color:#1a1a1a">${esc(isBuy?t.buy_client:t.sell_client)}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">PAN</div>
+            <div style="font-size:12px;font-weight:500;color:#1a1a1a;font-family:'DM Mono',monospace">${esc(client?.pan||'—')}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">DP Account ID</div>
+            <div style="font-size:11px;font-weight:500;color:#1a1a1a;font-family:'DM Mono',monospace">${esc(client?.dp_id||'—')}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">Address</div>
+            <div style="font-size:11px;color:#555">${esc(client?.address||'—')}</div>
+          </div>
+        </div>
+
+        <div class="note-line-title">Transaction Details</div>
+        <div class="note-lines">
+          ${lines.map(([l,v])=>`<div class="note-line"><span>${l}</span><span>${v}</span></div>`).join('')}
+          ${dpField?`<div class="note-line"><span>${dpLabel}</span><span style="font-family:'DM Mono',monospace;font-size:11px">${esc(dpField)}</span></div>`:''}
+        </div>
+
+        <div class="note-lines">
+          <div class="note-line highlight" style="background:#${isBuy?'FFF5F5':'F4FFF8'}">
+            <span style="font-weight:600">${netLabel}</span>
+            <span style="font-size:16px;color:${netColor}">₹${fmt(Math.abs(+netVal||0),0)} ${+netVal>0?'(Outstanding)':'(Settled)'}</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding:12px;background:#f8f8f8;border-radius:6px">
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">Merits Capital</div>
+            <div style="font-size:11px;color:#555">Principal, Unlisted Share Dealer</div>
+          </div>
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:2px">Authorised by</div>
+            <div style="font-size:11px;color:#555">Gagandeep Singh &nbsp;·&nbsp; Merits Capital</div>
+          </div>
+        </div>
+
+        <div class="note-footer-doc">
+          This is a system-generated contract note for the unlisted share ${isBuy?'purchase':'sale'} transaction referenced above. This document confirms the terms agreed between Merits Capital and the ${isBuy?'buyer':'seller'}. Share transfer shall be executed via DP instruction upon settlement of the net ${isBuy?'payable':'receivable'} amount. This note is generated from the Merits Capital Transaction Portal powered by Gyann Globe. Document ID: ${noteNo} &nbsp;·&nbsp; Generated: ${new Date().toLocaleString('en-IN')}
+        </div>
+      </div>
+      <div class="note-actions">
+        <button class="note-print-btn secondary" onclick="closeNote()">Close</button>
+        <button class="note-print-btn primary" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>`;
+  document.getElementById('note-modal').classList.add('open');
+}
+function closeNote(){document.getElementById('note-modal').classList.remove('open');}
+
+// ── DP RECON ──────────────────────────────────────────────────────────────────
+function renderDP(){
+  const map={};
+  txns.forEach(t=>{
+    if(!t.share_name)return;
+    if(!map[t.share_name])map[t.share_name]={b:0,s:0,deb:0,cred:0};
+    map[t.share_name].b+=(+t.buy_qty||0);map[t.share_name].s+=(+t.sell_qty||0);
+    if(t.share_debited)map[t.share_name].deb+=(+t.sell_qty||0);
+    if(t.share_credited)map[t.share_name].cred+=(+t.buy_qty||0);
+  });
+  const rows=Object.entries(map).map(([s,v])=>({s,...v,net:v.b-v.s,dpNet:v.cred-v.deb,mm:Math.abs((v.b-v.s)-(v.cred-v.deb))>0.01}));
+  const mismatches=rows.filter(r=>r.mm).length;
+  document.getElementById('view').innerHTML=`
+    ${mismatches?`<div class="al aerr"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span>${mismatches} share(s) with DP mismatch — immediate action required</span></div>`:`<div class="al aok"><i class="ti ti-check" aria-hidden="true"></i><span>All DP holdings matched</span></div>`}
+    <div class="card">
+      <div class="ct">DP Holdings Reconciliation</div>
+      <div class="tw"><table>
+        <thead><tr><th>Share</th><th>Total Bought</th><th>Total Sold</th><th>Book Net</th><th>DP Credited</th><th>DP Debited</th><th>DP Net</th><th>Status</th></tr></thead>
+        <tbody>${rows.length===0?`<tr class="er"><td colspan="8">No transactions recorded.</td></tr>`:rows.map(r=>`<tr>
+          <td style="color:var(--tx);font-weight:500">${esc(r.s)}</td>
+          <td style="color:var(--gn)">${r.b}</td><td style="color:var(--ac)">${r.s}</td>
+          <td style="font-weight:500">${r.net}</td><td>${r.cred}</td><td>${r.deb}</td>
+          <td style="font-weight:500">${r.dpNet}</td>
+          <td><span class="tag ${r.mm?'tr':'tg'}">${r.mm?'⚠ Mismatch':'✓ Matched'}</span></td>
+        </tr>`).join('')}</tbody></table></div></div>
+    <div class="card">
+      <div class="ct">Client-wise DP Positions</div>
+      <div class="tw"><table>
+        <thead><tr><th>Client</th><th>Share</th><th>Qty In (Credited)</th><th>Qty Out (Debited)</th><th>Net Position</th></tr></thead>
+        <tbody>${(()=>{const cm={};txns.forEach(t=>{if(t.share_credited&&t.buy_client){const k=t.buy_client+'|'+t.share_name;if(!cm[k])cm[k]={cl:t.buy_client,s:t.share_name,in:0,out:0};cm[k].in+=(+t.buy_qty||0);}if(t.share_debited&&t.sell_client){const k=t.sell_client+'|'+t.share_name;if(!cm[k])cm[k]={cl:t.sell_client,s:t.share_name,in:0,out:0};cm[k].out+=(+t.sell_qty||0);}});return Object.values(cm).map(r=>`<tr><td style="color:var(--tx)">${esc(r.cl)}</td><td style="color:var(--tx);font-weight:500">${esc(r.s)}</td><td style="color:var(--gn)">${r.in}</td><td style="color:var(--ac)">${r.out}</td><td style="font-weight:500">${r.in-r.out}</td></tr>`).join('')||`<tr class="er"><td colspan="5">No DP data.</td></tr>`})()}</tbody></table></div></div>`;
+}
+
+// ── TDS ───────────────────────────────────────────────────────────────────────
+function renderTDS(){
+  const totDed=txns.reduce((s,t)=>s+(+t.buy_tds_deducted||0),0);
+  const totRecv=txns.reduce((s,t)=>s+(+t.sell_tds_receivable||0),0);
+  const net=totRecv-totDed;
+  const byC={};
+  txns.forEach(t=>{
+    if(t.buy_client){if(!byC[t.buy_client])byC[t.buy_client]={ded:0,recv:0,deals:0};byC[t.buy_client].ded+=(+t.buy_tds_deducted||0);byC[t.buy_client].deals++;}
+    if(t.sell_client){if(!byC[t.sell_client])byC[t.sell_client]={ded:0,recv:0,deals:0};byC[t.sell_client].recv+=(+t.sell_tds_receivable||0);}
+  });
+  document.getElementById('view').innerHTML=`
+    <div class="mgrid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="metric"><div class="ml">TDS Deducted (Buy)</div><div class="mv" style="color:var(--ac)">₹${fmt(totDed,0)}</div><div class="ms">deposit to govt by 7th</div></div>
+      <div class="metric"><div class="ml">TDS Receivable (Sell)</div><div class="mv" style="color:var(--gn)">₹${fmt(totRecv,0)}</div><div class="ms">credit available</div></div>
+      <div class="metric"><div class="ml">Net TDS Position</div><div class="mv" style="color:${net>=0?'var(--gn)':'var(--ac)'}">₹${fmt(Math.abs(net),0)}</div><div class="ms">${net>=0?'net credit':'net liability'}</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Client-wise TDS Exposure</div>
+      <div class="tw"><table>
+        <thead><tr><th>Client</th><th>Deals</th><th>TDS Deducted</th><th>TDS Receivable</th><th>Net</th><th>Status</th></tr></thead>
+        <tbody>${Object.entries(byC).length===0?`<tr class="er"><td colspan="6">No TDS entries.</td></tr>`:Object.entries(byC).sort((a,b)=>b[1].ded-a[1].ded).map(([cl,v])=>{const n=v.recv-v.ded;return`<tr><td style="color:var(--tx)">${esc(cl)}</td><td style="color:var(--tx2)">${v.deals}</td><td style="color:var(--ac)">₹${fmt(v.ded,0)}</td><td style="color:var(--gn)">₹${fmt(v.recv,0)}</td><td style="font-weight:500">₹${fmt(Math.abs(n),0)}</td><td><span class="tag ${n>=0?'tg':'to'}">${n>=0?'Credit':'Liability'}</span></td></tr>`;}).join('')}</tbody></table></div></div>
+    <div class="card">
+      <div class="ct">Filing Checklist</div>
+      ${[['Deposit TDS to government by 7th of next month','Check TDS challan for each buy-side deduction'],['File Form 26QB for securities buyers','Verify 26AS of all buyers for reflected credit'],['File quarterly TDS return (Form 26Q)','Match all entries with broker-wise breakdown'],['Issue TDS certificate (Form 16A) to clients','Mandatory within 15 days of quarterly filing']].map(([t,n])=>`<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:12px"><input type="checkbox" style="width:auto;margin-top:1px;accent-color:var(--ac)"/><div><div style="color:var(--tx)">${t}</div><div style="color:var(--tx3);font-size:11px;margin-top:2px">${n}</div></div></div>`).join('')}
+    </div>`;
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function gv(id){const el=document.getElementById(id);return el?el.value:'';}
+function sv(id,val){const el=document.getElementById(id);if(el)el.value=val;}
+function showMsg(id,type,msg){const el=document.getElementById(id);if(!el)return;el.className=`al a${type}`;el.innerHTML=`<i class="ti ti-${type==='ok'?'check':'alert-circle'}" aria-hidden="true"></i><span>${msg}</span>`;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3500);}
+
+document.getElementById('note-modal').addEventListener('click',e=>{if(e.target===document.getElementById('note-modal'))closeNote();});
+</script>
+</body>
+</html>
